@@ -28,6 +28,12 @@ class LoanPolicy
         return $loan->user_id === $user->id;
     }
 
+    /** A student may close their own loan at any time, early or late. */
+    public function return(User $user, Loan $loan): bool
+    {
+        return $loan->user_id === $user->id;
+    }
+
     /** Approve / reject / process returns. */
     public function process(User $user, Loan $loan): bool
     {

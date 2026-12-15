@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "areybra/digipus",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Sistem informasi dan perpustakaan digital sekolah (E-Library).",
+    "keywords": ["laravel", "perpustakaan", "e-library", "sekolah"],
     "license": "MIT",
     "require": {
         "php": "^8.2",

@@ -19,6 +19,8 @@ Route::middleware(['auth', 'role:student'])->group(function () {
         ->name('student.loans.store');
     Route::post('/student/loans/{loan}/renew', [LoanController::class, 'renew'])
         ->name('student.loans.renew');
+    Route::post('/student/loans/{loan}/return', [LoanController::class, 'returnCopy'])
+        ->name('student.loans.return');
 
     Route::get('/student/history', [LoanController::class, 'history'])
         ->name('student.history');

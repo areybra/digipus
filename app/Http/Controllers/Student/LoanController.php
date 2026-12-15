@@ -10,6 +10,7 @@ use App\Models\BookCopy;
 use App\Models\LibrarySetting;
 use App\Models\Loan;
 use App\Services\LoanService;
+use App\Services\ReturnService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -93,6 +94,34 @@ class LoanController extends Controller
         $this->loans->renew($loan);
 
         return back()->with('status', 'Perpanjangan berhasil. Jatuh tempo baru: '.$loan->refresh()->due_date->format('d/m/Y').'.');
+    }
+
+    /**
+     * Students may return a book early; the loan is closed and the copy freed
+     * without waiting for the due date. Late returns create the regular fine.
+     */
+    public function returnCopy(Request $request, Loan $loan, ReturnService $returns): RedirectResponse
+    {
+        Gate::authorize('return', $loan);
+
+        try {
+            $returned = $returns->processReturn($loan, $request->user());
+        } catch (ValidationException $exception) {
+            return back()->with('error', collect($exception->errors())->flatten()->first());
+        }
+
+        $label = $loan->bookCopy?->book?->title ?? $loan->bookCopy?->copy_code ?? 'Buku';
+        $message = 'Pengembalian "'.$label.'" tercatat.';
+        $fine = $returned->fine;
+
+        if ($fine) {
+            $message .= ' Denda Rp '.number_format((float) $fine->amount, 0, ',', '.')
+                .' untuk '.$fine->overdue_days.' hari terlambat (belum lunas).';
+        } else {
+            $message .= ' Tidak ada denda.';
+        }
+
+        return back()->with('status', $message);
     }
 
     public function history(Request $request): View

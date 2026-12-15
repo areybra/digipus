@@ -17,9 +17,9 @@ use Illuminate\Validation\ValidationException;
  */
 class ReturnService
 {
-    public function processReturn(Loan $loan, User $staff, bool $finePaid = false): Loan
+    public function processReturn(Loan $loan, User $actor, bool $finePaid = false): Loan
     {
-        return DB::transaction(function () use ($loan, $staff, $finePaid) {
+        return DB::transaction(function () use ($loan, $actor, $finePaid) {
             $lockedLoan = Loan::query()->lockForUpdate()->findOrFail($loan->getKey());
             $copy = BookCopy::query()->lockForUpdate()->findOrFail($lockedLoan->book_copy_id);
 
@@ -47,7 +47,7 @@ class ReturnService
 
             $lockedLoan->status = LoanStatus::Returned;
             $lockedLoan->returned_at = now();
-            $lockedLoan->processed_by = $staff->id;
+            $lockedLoan->processed_by = $actor->id;
             $lockedLoan->save();
 
             $copy->status = CopyStatus::Available;
