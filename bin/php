@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Portable PHP launcher (no system PHP / sudo required).
+export LD_LIBRARY_PATH="$HOME/.local/php85/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH}"
+export PHPRC="$HOME/.local/php85/etc/php.ini"
+exec "$HOME/.local/php85/usr/bin/php8.5" -c "$HOME/.local/php85/etc/php.ini" "$@"
